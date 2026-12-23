@@ -1,0 +1,6 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "litestar-poppy",
+  "description": "Serve Poppy discovery and OAuth protected resource metadata with a Litestar plugin or ASGI middleware.",
+  "excludeFolders": [".github", "python_tests"]
+}

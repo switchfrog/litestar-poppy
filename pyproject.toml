@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[project]
+name = "litestar-poppy"
+version = "0.1.0"
+description = "Serve Poppy discovery for AI agents and OAuth protected resource metadata in Litestar and ASGI apps"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Switchfrog" }]
+keywords = ["litestar", "asgi", "poppy", "poppy.json", "personal-agent-protocol", "ai-agents", "oauth", "rfc9728", "discovery"]
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = [
+    "litestar>=2.19,<3",
+    "typing-extensions>=4.1; python_version < '3.11'",
+]
+
+[project.urls]
+Source = "https://github.com/switchfrog/litestar-poppy"
+Issues = "https://github.com/switchfrog/litestar-poppy/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "python_tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["python_tests"]
+
+[tool.ruff]
+target-version = "py310"
+src = ["src"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.10"
+typeCheckingMode = "strict"

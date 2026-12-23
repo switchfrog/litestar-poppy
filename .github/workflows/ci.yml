@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        litestar: ["2.*"]
+        include:
+          - { python: "3.10", litestar: "2.19.0" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: false
+          python-version: ${{ matrix.python }}
+      - run: npm install --prefix . --ignore-scripts --no-save poppy-conformance@0.1.0
+      - run: uv build
+      - name: Test installed wheel, 50 vectors and live HTTP/HTTPS
+        env:
+          POPPY_CONFORMANCE: node_modules/poppy-conformance
+        run: |
+          uv venv
+          uv pip install dist/*.whl 'litestar==${{ matrix.litestar }}' pytest uvicorn trustme
+          .venv/bin/pytest -qs
+      - name: Check types and formatting
+        if: matrix.python == '3.13'
+        run: |
+          uv pip install ruff mypy pyright
+          .venv/bin/ruff check src python_tests
+          .venv/bin/ruff format --check src python_tests
+          .venv/bin/mypy src
+          .venv/bin/pyright --pythonpath .venv/bin/python src
